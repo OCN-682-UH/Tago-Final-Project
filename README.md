@@ -1,39 +1,37 @@
 # American Samoa Reef Flat Fish Data
 
 **Author:** Fuamai Ativalu Tago
+
 **Course:** OCN 682 Final Project (Fall 2026)
 
+**Live Report Link:** [American Samoa Reef-flat Fisheries Project](https://01a2562b-1676-3e3a-3461-1665f9d3d514.share.connect.posit.cloud)
 
-***Live Report Link:*** [American Samoa Reef-flat Fisheries Project](add link)
 ------------------------------------------------------------------------
 
-#### Project Abstract:
+## Project Abstract:
 
 Fishing is tied heavily to the ***"fa'asamoa"*** or the Samoan way of living. Therefore fishery-independent surveys are conducted by the local department of Marine and Wildlife Resources in American Samoa's (DMWR) special program. The data used in this project was collected by fish specialists from the Key Reef Species Program, and **should not be shared and published elsewhere.** This project will create a Quarto document, allowing for easy reproducibility purposes of the same surveys collected yearly. This will help with future reports and looking at trends annually.
 
-> [!IMPORTANT]
+> Important:
 > The survey data belongs to DMWR and **must not be published or shared elsewhere**.
 
-#### Content:
+## Content:
 | Output | Description |
 |---|---|
-| `independent_project_FA26.html` | Rendered report: methods, results, discussion |
-| `outputs/figures/` | Figures (PNG) and interactive map (HTML) |
-| `outputs/tables/` | Tables (HTML) |
+| [independent_project_FA26.html](https://01a2562b-1676-3e3a-3461-1665f9d3d514.share.connect.posit.cloud) | Rendered report: methods, results, discussion |
+| [`outputs/figures/`](https://github.com/OCN-682-UH/Tago-Final-Project/tree/main/outputs/figures) | Figures (PNG) and interactive map (HTML) |
+| [`outputs/tables/`](https://github.com/OCN-682-UH/Tago-Final-Project/tree/main/outputs/tables) | Tables (HTML) |
 
-#### Data:
+## Data:
 
 - Metadata of the raw data
-  - [data dictionary](insert%20link%20here)
+  - [data dictionary](https://github.com/OCN-682-UH/Tago-Final-Project/blob/main/data/reef_flat_metadata.csv)
 - Raw data
-  - [raw data](insert%20link%20here)
+  - [raw data](https://github.com/OCN-682-UH/Tago-Final-Project/blob/main/data/reef_flat_observation.csv)
 - Map of raw data 
-  - [reef_map](insert link here)
+  - [reef_map](https://github.com/OCN-682-UH/Tago-Final-Project/blob/main/data/reef_map.csv)
 
-#### Repository Structure
-
-## **update after everything is completed**
-
+## Repository Structure
 ``` text
 ├── OCN682.Rproj                      #Rstudio project file
 ├── README.html
@@ -98,12 +96,12 @@ Fishing is tied heavily to the ***"fa'asamoa"*** or the Samoan way of living. Th
 
 ```
 
-#### Reproducing Analysis
+## Reproducing Analysis
 
 1.  **Get the project**
 
 ``` bash
-git clone ADD-REPOSITORY-URL
+git clone [Tago Final Repository](https://github.com/OCN-682-UH/Tago-Final-Project.git)
 ```
 then add the data files to the `data/` folder.
 
@@ -119,15 +117,13 @@ Click **render** on `independent_project_FA26.qmd`, or in the Terminal:
 ``` bash
 Render the report: independent_project_FA26.qmd
 ```
-Figures and tables are saved to `outputs/`.
+Figures and tables are saved to [output](https://github.com/OCN-682-UH/Tago-Final-Project/tree/main/outputs).
 
-:::{.callout-important icon="false"}
 To run only the analysis (without rendering) in the R console:
 
-- source("R/functions.R")
-- source("R/01_load_clean.R")
-- source("R/02_calculations.R")
-:::
+- source([function.R](https://github.com/OCN-682-UH/Tago-Final-Project/blob/main/script/R/function.R))
+- source([load_clean_data.R](https://github.com/OCN-682-UH/Tago-Final-Project/blob/main/script/R/load_clean_data.R))
+- source([calculation.R](https://github.com/OCN-682-UH/Tago-Final-Project/blob/main/script/R/calculation.R))
 
 ## Requirements
 
@@ -135,4 +131,7 @@ To run only the analysis (without rendering) in the R console:
 - Quarto (≥ 1.4)
 - R packages: listed in `renv.lock`(tidyverse, here, janitor, lubridate, knitr, kableExtra, leaflet, PNWColors)
 
+
+#### Contact:
+_ftago@hawaii.edu_
 

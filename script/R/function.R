@@ -122,11 +122,10 @@ theme_reef <- function(base_size = 12) {
 
 table_style <- function(kable_table){
   style <- kable_table |>
-    kable_classic (full_width = TRUE,
-                   html_font = "inherit",
-                   font_size = 14) |>
+    kable_styling (bootstrap_options = c("condensed", "hover"),
+                   full_width = TRUE, font_size = 14) |>
     row_spec(0, bold = TRUE,
-             extra_css = "border-bottom: 1px solid black;")
+             extra_css = "border-bottom: 2px solid currentColor;")   # follows light/dark theme
   
   return(style)
 }
@@ -137,7 +136,7 @@ table_style <- function(kable_table){
 group_by_island <- function(kable_table, island) {
   grouped <- kable_table |>
     pack_rows (index = table(fct_inorder(island)),
-               label_row_css = "background-color: #F2F2F2;
+               label_row_css = "background-color: rgba(128, 128, 128, 0.15); 
                font-weight: bold;")
   
   
