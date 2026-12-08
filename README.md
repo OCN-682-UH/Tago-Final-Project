@@ -101,9 +101,8 @@ Fishing is tied heavily to the ***"fa'asamoa"*** or the Samoan way of living. Th
 1.  **Get the project**
 
 ``` bash
-git clone [Tago Final Repository](https://github.com/OCN-682-UH/Tago-Final-Project.git)
+git clone https://github.com/OCN-682-UH/Tago-Final-Project.git
 ```
-then add the data files to the `data/` folder.
 
 2. **Open `OCN682.Rproj`** in Rstudio
 

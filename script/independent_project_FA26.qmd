@@ -8,6 +8,7 @@ title-block-banner: true
 title-block-banner-color: white
 format:
   html:
+    repo-url: https://github.com/OCN-682-UH/Tago-Final-Project.git
     html-table-processing: none
     toc: true 
     toc-depth: 3
@@ -53,13 +54,16 @@ This project will use fish-independent survey data from 2018-2022. All analysis 
 :::
 
 ::: {.callout-note title="Reproducing this report" collapse="true"} 
+All code and instructions are on GitHub: https://github.com/OCN-682-UH/Tago-Final-Project.git.
+
 Data loading, cleaning and calculations are documented step by step in separate R scripts listed below.
 
 - [functions](R/functions.R)
 - [load & clean](R/01_load_clean.R)
 - [calculations](R/02_calculations.R).
 
-The raw data and site coordinates are in the `data/` folder. See the README for how to reproduce analysis. 
+The raw data and site coordinates are in the [data/](https://github.com/OCN-682-UH/Tago-Final-Project/tree/main/data) folder. 
+See the README for how to reproduce analysis. 
 :::
 
 # American Samoa Reef Flat Fish data
