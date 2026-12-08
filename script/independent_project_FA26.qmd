@@ -1,0 +1,379 @@
+---
+title: "American Samoa Reef Flat Data"
+subtitle: _"Fish abundance, individual biomass, and biomass density on the reef flats of Tutuila, Ofu, and Olosega from 2018 - 2022"_
+author: "Fuamai A Tago"
+date: today
+date-format: long
+title-block-banner: true
+title-block-banner-color: white
+format:
+  html:
+    html-table-processing: none
+    toc: true 
+    toc-depth: 3
+    code-fold: true
+    code-summary: "show R code"
+    code-copy: true
+    theme:
+      light: flatly
+      dark: darkly
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: set-up 
+#| include: false
+
+library(tidyverse)
+library(here)
+library(knitr)
+library(kableExtra) #tables
+library(leaflet) #map
+
+# all data processing lives in the script/R.
+# calculation.R loads function.R, load_clean_data.R itself so only need to load calculation.R script
+#calculation.R script are the story objects
+source(here("script", "R", "calculation.R"))
+```
+
+:::{.callout-tip title="Summary} 
+
+Reef flat fish surveys were conducted on `r n_transects_total` belt transects at `r n_sites` sites on Tutuila, Ofu and Olosega from `r year_range` and `r format(n_fish_counted, big.mark = ",")` fish of `r n_species` species were counted.
+
+1.  **Abundance:** Most fish were counted at *`r top_ab_site$site`* ( `r format_num(top_ab_site$mean_abundance)` fish per transect) and the fewest were also counted at *`r low_ab_site$site`* (`r format_num(low_ab_site$mean_abundance)`).
+2.  **Who makes up the biomass:** *`r top_count_fam$family`* were the most abundant family (`r format_num(top_count_fam$pct_fish, 0)`% of fish), and `r top_mass_fam$family` contributed the most weight (`r format_num(top_mass_fam$pct_biomass, 0)` % of biomass).
+3.  **Biomass density:** *`r top_mass_site$site`* held the most fish biomass (`r format_num(top_mass_site$mean_W_TD)` g m$^{-2}$ (grams per square meters)) and _`r low_mass_site$site`_ the least (`r format_num(low_mass_site$mean_W_TD)` g m$^{-2}$ (grams per square meters)).
+:::
+
+::: {.callout-note icon="important"}
+This project will use fish-independent survey data from 2018-2022. All analysis are made specifically for the goals of this independent project.
+:::
+
+::: {.callout-note title="Reproducing this report" collapse="true"} 
+Data loading, cleaning and calculations are documented step by step in separate R scripts listed below.
+
+- [functions](R/functions.R)
+- [load & clean](R/01_load_clean.R)
+- [calculations](R/02_calculations.R).
+
+The raw data and site coordinates are in the `data/` folder. See the README for how to reproduce analysis. 
+:::
+
+# American Samoa Reef Flat Fish data
+
+American Samoa communities depend heavily on coral reef fisheries. They are an integral part of **fa’asamoa,** or Samoan culture, and are used in weddings, funerals, birthdays, social title conferment, and other traditional events. The interconnected relationship between traditional cultural practices and reef fisheries suggests that human activity directly affects reef ecology. When fish are harvested for cultural ceremonies and daily needs, there is a change in fish abundance and size, affecting the overall health of the reef ecosystem. These resources have sustained communities, but over-harvesting and overuse have led to exploitation. Because of this, the local Department of Marine and Wildlife Resources (DMWR) in American Samoa developed the Key Reef Species Program that assesses the abundance and distribution of highly targeted sport fish in American Samoa’s reef.
+
+Fish abundance, individual size, and biomass density each tell a different story. Fish abundance focuses on how many individuals of a species or family group live in a specific area. This provides a snapshot of habitat health and whether fishing or environmental stressors are impacting populations. Fish individual size provides clues about maturity, habitat conditions (e.g., nursery grounds), growth history, and population health. Biomass density shows how much fish mass is concentrated in a specific spot, thus helping scientists and managers understand fishing pressures, habitat quality, and spatial distribution. These stories build an ecological understanding of fish in the reef flats of American Samoa, and the Methods section presents all calculations for abundance, individual biomass, and biomass density.
+
+## Objective:
+
+**This report addresses three questions:**
+
+1.  How does fish **abundance** vary across sites and survey years?
+2.  How does the **individual fish biomass** (weight per fish) vary among sites on each island?
+3.  Which sites have **lower or higher total biomass density?**
+
+# Methods
+
+## Survey Design
+
+The Key Reef Species Program (KRSP) followed a methodology involving four belt transects at each site and island (two in 2019). Survey sites were selected to represent a range of habitats around each island. Reef flat fish were surveyed on `r n_transects_total` belt transects at `r n_sites` sites on Tutuila, Ofu, and Olosega from `r year_range`, and `r format(n_fish_counted, big.mark = ",")` fish of `r n_species` were counted. The survey area covered a 2 m wide and 30 m long area, which was conducted specifically for juvenile fish (≤ 10 cm) at each site. For each replicate transect, fish were identified to species level, counted, and size estimated to the nearest centimeters (cm). All results were calculated for transects first, then averaged across transects per site.
+
+Below are the mathematical equations used to identify individual and group biomass per species, and total biomass density by survey or transect.
+
+The area of each transect was its length multiplied by its width (@eq-area).
+
+$$A_{survey} = T_{length} \cdot T_{width
+}$$ {#eq-area}
+
+where $A_{survey}$ is the area (m$^2$) of transect $T_{length}$ and $T_{width}$ in unit meters (m). All transects were 2 m wide (60 m$^2$).
+
+## Data Cleaning
+
+::: {.callout-note icon="false"}
+Species names: some records had incorrect species codes or common names. These were corrected by checking each record’s length–weight coefficients and family.
+
+See [load & clean](script/R/load_clean_data.R) for detailed cleaning strategies.
+:::
+
+The raw data contained `r n_rows_raw` records. Column names were standardized and the survey year was taken from the survey date. Island and site names were recoded to the correct version.
+
+::: {.callout-note icon="false"}
+- **Abundance data** - removed `r n_removed_abundance` records missing date, island, site, transect, width or count.
+- **Biomass data** - removed `r n_removed_biomass` records missing fish size, length-weight coefficients, or conversion factors. This leaves `r n_rows_biomass` records. Fish sizes were not recorded at Olosega (2021) or for most of the Toaga sites in Ofu (2021). These surveys are only **recorded in abundance results only**
+- **Transects:** Some sites were mis-entered, and no site was surveyed more than once per year, transects were identified by year, island, site and transect number rather than date.\
+:::
+
+1.  **Individual Biomass Weight**
+
+Individual fish weight was estimated from length using the length-weight relationship (@eq-lw).
+
+- **W** = individual fish weight (g)
+- $LW_a$ = species-specific constant related to the fish's body shape and condition (length-weight coefficients)
+- **L** = recorded fish length (cm)
+- $LW_b$ = species-specific growth exponent (length-weight exponent)
+- $CF$ = conversion factor
+
+$$W_i = LWa\cdot \left (CF \cdot L\right)^{LW_b}$${#eq-lw}
+
+2.  **Mean Individual Biomass**
+
+Mean individual biomass at each site in each year was the total weight of all fish divided by the total number of fish (@eq-mean-weight).
+
+$$\bar{W} = \frac{\sum n_i \cdot W_i}{\sum n_i}$${#eq-mean-weight}
+
+3.  **Total biomass density**
+
+Total biomass density on each transect is the summed weight of all fish divided by the transect area (@eq-density).
+
+- **W_TD** = Total Biomass density
+- **∑** = sum of the weights of all observed fish across different species and sizes within the survey area
+- **A_survey** = survey area (m\$\^2\$)
+
+$$W_{TD} = \frac{∑ (n_i \cdot LW{a_i} \cdot L_{i}^{LW_b,_i})}{A_{survey}}$${#eq-density}
+
+# Results
+
+### Abundance across years and sites
+
+@fig-abundance-map shows that mean abundance across all years was highest at `r top_ab_site$site` and the lowest at `r low_ab_site$site`. @fig-abundance-year shows how fish abundance changed between survey years at each site and, @tbl-abundance gives the values.
+
+```{r}
+#| label: fig-abundance-map
+#| fig-cap: "Mean fish abundance (fish per transect) at each site across all survey years. Circle size and color show mean abundance; click a site for its value."
+#| fig-alt: "Satellite map of American Samoa with circles at each reef flat site, sized and colored by mean fish abundance per transect."
+
+fish_map <- site_abundance |>
+  drop_na(latitude,longitude) |>
+  mutate(popup = abundance_popup(site,island, mean_abundance, se_abundance, n_transects)) #function
+
+abund_pal <- colorNumeric(pnw_colors(100),
+                          domain = fish_map$mean_abundance)
+
+leaflet(fish_map) |>
+  addProviderTiles(providers$Esri.WorldImagery) |>
+  addCircleMarkers(
+    lng = ~longitude,
+    lat = ~latitude,
+    radius = ~marker_radius(mean_abundance), #function
+    fillColor = ~abund_pal(mean_abundance), #function
+    fillOpacity = 0.9,
+    color = "white",
+    weight = 1.5,
+    label = ~site,
+    popup = ~popup) |>
+  addLegend(position = "bottomright", 
+            pal = abund_pal, 
+            values = ~mean_abundance, 
+            title = "Fish per transect", 
+            opacity = 0.9) |>
+  addScaleBar(position = "bottomleft") |>
+  save_map("fig_abundance_map")
+```
+
+```{r}
+#| label: fig-abundance-year
+#| fig-cap: "Mean fish abundance (fish per transect) at eacch site and year. The points show the mean and lines show the ± 1 standard error across transects."
+#| fig-alt: "Dot plot of mean fish abundance per transect at each site, colored by survey year and grouped by island."
+#| fig-height: 10
+#| fig-width: 5
+
+dotplot_by_year(site_year_abundance, 
+             mean_abundance, se_abundance,
+             x_label = "Mean abundance (fish per transect)") |>
+  save_figure("fig_abundance_year", height = 10)
+```
+
+```{r}
+#| label: tbl-abundance
+#| tbl-cap: "Mean fish abundance (fish per transect ± SE) at each site and year." 
+site_year_abundance |>
+  mutate(value = mean_se_label(mean_abundance, se_abundance, digits = 1)) |>
+  year_table(footnote_text = "Values are mean ± standard error across transects. A short hyphen (-) represents the sites not surveyed that year.") |>
+  save_table("tbl_abundance")
+  
+```
+
+### Individual biomass by site
+
+@fig-indi-spread shows the spread of individual fish weights, and the @tbl-indi-biomass gives the values.
+
+```{r}
+#| label: fig-indi-spread
+#| fig-cap: "Individual fish weight (g) at each site, grouped by island, with all survey years combined. Within each island, sites are ordered from lightest to heaviest median weight. Boxes show the middle 50% of fish, the centre line is the median, whiskers show the range of most fish, and small dots are unusually heavy or light fish. White diamonds show the mean individual biomass. Note the log scale: each step is 10 times heavier."
+#| fig-alt: "Box plots of individual fish weight on a log scale for each site, in one panel per island, ordered by median weight, with a white diamond marking each site's mean."
+#| fig-height: 8
+#| fig-width: 5
+
+site_order <- site_indi_weight$site #lightest to heaviest
+
+fish_spread <- ggplot(fish_weights, aes(x = weight_g,
+                                        y = factor(site, levels = site_order),
+                                        fill = island)) +
+  geom_boxplot(width = 0.7, outlier.size = 0.8,
+               outlier.alpha = 0.4) +
+  geom_point(data = site_indi_weight,
+             aes(x = mean_weight_g, y = factor(site, levels = site_order)),
+             shape = 23, fill = "white", size = 2.5, inherit.aes = FALSE) +
+  facet_grid(island ~ ., scales = "free_y", 
+             space = "free_y") +
+  scale_x_log10() +
+  scale_fill_manual(values = island_colors) +
+  labs(x = "Individual fish weight (g, log scale)",
+       y = NULL) +
+  theme_reef() +
+  theme(panel.grid.major.y = element_blank(),
+        legend.position = "none") #island names are on panel
+
+fish_spread |>
+  save_figure("fig_individual_spread", height = 10)
+```
+
+```{r}
+#| label: tbl-indi-biomass
+#| tbl-cap: "Mean individual fish biomass (g per fish) at each site and year"
+
+site_year_biomass |>
+  mutate(value = format_num(mean_indi_biomass_g,
+                            digits = 1)) |>
+  year_table(footnote_text = "Mean individual biomass = total fish weight divided by total number of fish. A short hyphen (-) represents a site not surveyed that year.") |>
+  save_table("tbl_individual_biomass")
+```
+
+### Total biomass density by site
+
+Across all year, `r top_mass_site$site` had the highest mean biomass density (`r format_num(top_mass_site$mean_W_TD)` g m$^{-2}$) and `r low_mass_site$site` was the lowest (`r format_num(low_mass_site$mean_W_TD)` g m$^{-2}$). @fig-density shows the biomass density at each site while the @tbl-rank shows the values.
+
+```{r}
+#| label: fig-density
+#| fig-cap: "Mean total fish biomass density (g m⁻²) at each site across all survey years, ranked from highest to lowest. Error bars show the ± 1 standard error across transects."
+#| fig-alt: "Horizontal bar chart of mean fish biomass density for each site, ranked from highest to lowest and coloured by island."
+#| fig-height: 5
+
+fig_density <- ggplot(all_site_year,
+       aes(x = mean_W_TD, 
+           y = fct_reorder(site, mean_W_TD), 
+           fill = island)) +
+  geom_col(width = 0.7) +
+  geom_errorbar(aes(xmin = se_lower(mean_W_TD,
+                                    se_W_TD),
+                    xmax = se_upper(mean_W_TD,
+                                    se_W_TD)),
+                width = 0.3, colour = "grey30") +
+  geom_text(aes(x = se_upper(mean_W_TD, se_W_TD), # number of transects at each bar
+                label = paste0("n = ",
+                               n_transects)),
+            hjust = -0.2, size = 3, colour = "grey30") +
+  scale_fill_manual(values = island_colors) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.2))) + # room for n = x labels
+  coord_cartesian(clip = "off") + #dont cut off labels at edge
+  labs(x = expression(bold("Mean biomass density (g m⁻²)")), y = NULL, fill = "Island") +
+  theme_reef() +
+  theme(panel.grid.major.y = element_blank(),
+        plot.margin = margin(5.5, 25, 5.5, 5.5))  #extra space for labels
+  
+  
+fig_density |> 
+  save_figure("fig_density", height = 5)
+```
+
+```{r}
+#| label: tbl-rank
+#| tbl-cap: "Sites ranked from highest to lowest mean total biomass density."
+
+all_site_year |> 
+  mutate(rank = row_number(),
+         density = mean_se_label(mean_W_TD,
+         se_W_TD, digits = 1)) |>
+  select(rank, site, island, 
+         n_years, n_transects, density) |>
+  kbl(col.names = c("Rank", "Site", "Island", "Years surveyed", "Transects","Biomass density (g m⁻²)"),
+      align = c("c","l", "l", "c", "c", "c")) |>
+  table_style() |>
+  footnote(general = "Biomass density is mean ± standard error across all transects at each site. Olosega is not shown because fish sizes were not recorded there.",
+           general_title = "") |>
+  save_table("tbl_rank")
+  
+```
+
+```{r}
+#| label: fig-family-site
+#| fig-cap: "Fish family composition of biomass at each site (percent of total biomass, all survey years combined). The eight families with the most biomass are shown; the rest are grouped as Other families. Olosega is not shown because fish sizes were not recorded there."
+#| fig-alt: "Stacked horizontal bar chart showing the percentage of fish biomass from each family at each reef flat site, grouped by island."
+#| fig-height: 8
+#| fig-width: 10
+
+n_families <- n_distinct(site_fish_fam$family)
+
+fig_family_site <- ggplot(site_fish_fam, 
+                          aes(x = pct_biomass, 
+                              y = fct_rev(site),
+                              fill = family)) +
+  geom_col(width = 0.7, 
+           position = position_stack(reverse = TRUE)) + # largest family on the left
+  facet_grid(island ~ ., scales = "free_y", 
+             space = "free_y") +
+  scale_fill_manual(values = c(pnw_colors(n_families - 1), "grey80")) +  # Other families = grey
+  scale_x_continuous(expand = 
+                       expansion(mult = c(0, 0)),
+                     labels = \(x) paste0(x, "%")) +
+  labs(x = "Percent of total biomass", 
+       y = NULL, fill = "Family") +
+  guides(fill = guide_legend(nrow = 3)) +
+  theme_reef() +
+  theme(panel.grid.major.y = element_blank())
+
+fig_family_site |>
+  save_figure("fig_family_site", height = 8, width = 10)
+
+```
+## Discussion
+
+### Abundance
+
+Abundance varied across years. In 2018 Ofu's National Park Services (NPS) waters had the highest fish abundance mean, followed by Matu'u in 2019, Nu'uuli in 2020, Alofau in 2021, and Nu'uuli in 2022. However, different sites were surveyed in different years, so the highest ranking in each year partly reflects which sites were surveyed. These sites share similar features of being nursery sites. Ofu is a remote island with fewer populations and less fishing pressure. Matu'u used to be a local marine protected area, Alofau also follows the same pattern with less people and less fishing pressure, and Nu'uuli, one of the few sites surveyed in three years, was dominated by juvenile fishes. Nu'uuli's mean abundance rose from 39.8 fish per transect in 2021 to 140.2 in 2022, suggesting that it may be an important nursery area. Repeated surveys at the same sites are needed to confirm these patterns.
+
+### Individual biomass
+
+Most fish recorded on the reef flats were small, with 10 cm the most common size, although a few larger fish of up to 40 cm _(Bluefin trevally)_ were recorded at Amanave and 30 cm _(Humphead wrasse)_ in Auto. This is to be expected, because the surveys targeted juvenile fish (≤ 10 cm). However, the dominance of small fish across sites is also consistent with reef flats acting as nursery habitat, young fish take shelter in shallow water before moving to deeper reef as adults. The scarcity of large fish may also reflect fishing pressure, as larger fish are preferentially harvested by locals and villagers. Because these surveys focused on juveniles and did not record fishing activity, these explanations cannot be separated with the current data.
+
+### Biomass density
+
+Faganeanea had the highest mean biomass density, but this estimate is based on only two transects from a single survey year, so it is less certain compared to sites with more transects. Faganeanea is one of the difficult sites to access and can only be surveyed in suitable weather and tide conditions, so its value reflects conditions on the survey day rather than typical conditions at the site. The largest fish recorded there was 14 cm, and the bullethead parrotfish (*Chlorurus spilurus*) were the most abundant species and contributed the most biomass (@fig-family-site). Because no large fish were recorded, the high biomass at Faganeanea was likely driven by many heavy-bodied parrotfish rather than by large individuals. Further surveys are needed to confirm whether its biomass is consistently high.
+
+### Limitations
+
+- Transects with no fish were not recorded, so abundance may be overestimated.
+- Not all sites were surveyed every year, so differences between years should be interpreted with care.
+- Only two transects per site were surveyed in 2019, those estimates are less certain.
+- Fish sizes were missing for Olosega and most of Toaga (2021), so these surveys are excluded
+- Fish lengths were estimated visually, and weights rely on published length-weight coefficients (Kulbicki et al. 2005).
+
+## Conclusion
+
+This report examined the reef flat fish surveys on Tutuila, Ofu and Olosega from `r year_range`. Fish abundance had the highest mean at `r top_ab_site$site` and lowest mean at the `r low_ab_site$site`. Most fish were small juveniles, with 10 cm the most common size, and individual biomass differed among sites on each island. Biomass density was highest at `r top_mass_site$site` and lowest at `r low_mass_site$site`, with _surgeonfish_ contributing much of the biomass at the highest-ranking sites.
+
+However, many sites were not surveyed every year and some were surveyed only once or on only two transects. These gaps reflected limited staff capacity, inter-island travel restrictions during COVID pandemic which were disrupted in 2020, and weather conditions. As a result from this, site rankings, differences between years, and sites with few transects acted as preliminary. 
+
+In order to confirm these patterns and detect real changes overtime future monitoring should include: 
+
+1. survey the same sites every year in the same season
+2. complete four transects per site
+3. record transects with no fish and measure every fish so abundance and biomass are complete. 
+
+## References {.unnumbered}
+
+American Samoa Department of Marine and Wildlife Resources
+
+Kulbicki, Michel & Guillemot, Nicolas & Amand, Marion. (2005). A general approach to length-weight relationships for New Caledonian lagoon fishes. Cybium: international journal of ichthyology. 29. 235-252. 
+
+## Appendix: software {#sec-software .appendix}
+
+```{r}
+#| label: session-info
+#| code-fold: true
+sessionInfo()
+```

@@ -1,0 +1,15 @@
+category ,description
+date,survey recorded date
+island,island location where survey was conducted
+site,site specific location where survey was conducted
+transect_no,number of transects per survey
+species,scientific name of fish species
+common_name,common name of fish species
+size_cm,fish size recorded in unit cm
+count,fish count recorded 
+LW_A,scaling coefficient (intercept) representing the body shape and condition of a species
+LW_B,allometric growth exponent (slope) indicating how weight changes relative to length. 
+conversion_factor,"numerical constants used to translate one measurement into another. In visual surveys, conversion factors include the length-weight coefficients (a and b) and length-to-length ratios (such as converting fork length to total length)"
+family_common,common name of fish family
+family_scientific,scientific name of fish family
+transect_width_m,width of belt transect survey 
