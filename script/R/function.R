@@ -292,7 +292,12 @@ save_figure <- function(plot, name, width = 8, height = 6) {
 # Tables
 save_table <- function(table, name) {
   dir.create(here("outputs", "tables"), recursive = TRUE, showWarnings = FALSE)
-  save_kable(table, here("outputs", "tables", paste0(name, ".html")))
+  save_kable(table, here("outputs", "tables", paste0(name, ".html")),
+             self_contained = TRUE) #one file, no lib folder
+  
+  leftovers <- list.files(here("outputs", "tables"), pattern = "^lib",
+                          full.names = TRUE)
+  unlink(leftovers, recursive = TRUE)
   return(table)
 }
 
