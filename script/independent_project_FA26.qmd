@@ -58,9 +58,9 @@ All code and instructions are on GitHub: https://github.com/OCN-682-UH/Tago-Fina
 
 Data loading, cleaning and calculations are documented step by step in separate R scripts listed below.
 
-- [functions](R/functions.R)
-- [load & clean](R/01_load_clean.R)
-- [calculations](R/02_calculations.R).
+- [functions](https://github.com/OCN-682-UH/Tago-Final-Project/blob/main/script/R/function.R)
+- [load & clean](https://github.com/OCN-682-UH/Tago-Final-Project/blob/main/script/R/load_clean_data.R)
+- [calculations](https://github.com/OCN-682-UH/Tago-Final-Project/blob/main/script/R/calculation.R).
 
 The raw data and site coordinates are in the [data/](https://github.com/OCN-682-UH/Tago-Final-Project/tree/main/data) folder. 
 See the README for how to reproduce analysis. 

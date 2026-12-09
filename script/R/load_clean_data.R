@@ -9,6 +9,7 @@ library(here) #file paths
 library(tidyverse) #readr, ggplot2, dyplr, tidyr
 library(janitor) #clean names
 library(lubridate) # dates - mdy(), year()
+library(kableExtra)
 
 # 1. Load raw data
 

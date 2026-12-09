@@ -311,3 +311,4 @@ save_map <- function(map, name) {
                           selfcontained = TRUE)   # one file, works offline
   return(map)   # so the map still shows in the report
 }
+
