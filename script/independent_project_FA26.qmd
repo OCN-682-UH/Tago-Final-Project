@@ -100,7 +100,7 @@ where $A_{survey}$ is the area (m$^2$) of transect $T_{length}$ and $T_{width}$ 
 ::: {.callout-note icon="false"}
 Species names: some records had incorrect species codes or common names. These were corrected by checking each record’s length–weight coefficients and family.
 
-See [load & clean](script/R/load_clean_data.R) for detailed cleaning strategies.
+See [load & clean](https://github.com/OCN-682-UH/Tago-Final-Project/blob/main/script/R/load_clean_data.R) for detailed cleaning strategies.
 :::
 
 The raw data contained `r n_rows_raw` records. Column names were standardized and the survey year was taken from the survey date. Island and site names were recoded to the correct version.
